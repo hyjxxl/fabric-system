@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面料开发工作台原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      color: #172033;
+      background: #f6f8fb;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px 1fr;
+    }
+
+    .sidebar {
+      background: #1e2937;
+      color: #fff;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .system-brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 28px;
+      line-height: 1.35;
+    }
+
+    .nav-item {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: #2f7d68;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 68px;
+      padding: 0 28px;
+      border-bottom: 1px solid #dfe6ef;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 14px;
+      cursor: default;
+      background: #e9eef5;
+      color: #1f2937;
+    }
+
+    .primary {
+      background: #2f7d68;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 22px 28px 32px;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .04);
+    }
+
+    .section-head {
+      min-height: 54px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5ebf3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fbfcfe;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .news-list {
+      padding: 8px 16px 14px;
+      margin: 0;
+      list-style: none;
+    }
+
+    .news-list li {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 14px;
+      color: #263244;
+    }
+
+    .news-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .news-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      border: 1px solid #cfd7e3;
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: #475569;
+      background: #f8fafc;
+      font-size: 12px;
+    }
+
+    .task-form {
+      padding: 16px;
+    }
+
+    .task-actions-panel {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(260px, .8fr);
+      gap: 14px;
+      background: #fbfcfe;
+    }
+
+    .action-window {
+      min-height: 116px;
+      border: 1px solid #d5dde8;
+      border-radius: 8px;
+      background: #fff;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .action-window.secondary {
+      min-height: 96px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .action-window.secondary .action-title {
+      font-size: 15px;
+    }
+
+    .action-window.secondary .muted {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .action-window.secondary button {
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .action-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .task-form.hidden {
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd6e2;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 96px;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .form-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, .48);
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(980px, 100%);
+      max-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      min-height: 60px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e3e7ee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 16px 18px 18px;
+      overflow: auto;
+    }
+
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .task-table th,
+    .task-table td {
+      border: 1px solid #d5dde8;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .task-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #9f1239;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .news-grid,
+      .task-actions-panel,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    body.embed .app {
+      grid-template-columns: 1fr;
+    }
+
+    body.embed .sidebar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="system-brand">面料采购开发<br>数据库管理系统</div>
+      <a class="nav-item" href="fabric-database-prototype.html" style="text-decoration:none">面料数据库</a>
+      <a class="nav-item" href="ai-selection-prototype.html" style="text-decoration:none">AI 选料推荐</a>
+      <div class="nav-item active">面料开发工作台</div>
+      <a class="nav-item" href="fabric-knowledge-base-prototype.html" style="text-decoration:none">面料知识库</a>
+      <div style="flex:1"></div>
+      <button class="account-button" type="button" id="accountButton" style="width:100%;height:42px;border:1px solid #334155;border-radius:6px;background:#263548;color:#dbe6f4;font-size:14px;text-align:left;padding:0 12px;cursor:pointer">设置 / 账号</button>
+    </aside>
+
+    <div class="account-panel" id="accountPanel" style="position:fixed;left:18px;bottom:74px;width:200px;display:none;border:1px solid #d5dde8;border-radius:8px;background:#fff;color:#172033;box-shadow:0 18px 46px rgba(15,23,42,.24);z-index:30;overflow:hidden">
+      <div style="padding:14px;border-bottom:1px solid #e5ebf3;background:#fbfcfe">
+        <div style="font-weight:800;margin-bottom:4px" id="accountStatus">未登录</div>
+        <div style="color:#64748b;font-size:12px">登录后可记录用户身份、统计 token 消耗</div>
+      </div>
+      <div style="padding:14px;display:grid;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>今日 token 消耗</span><strong id="todayTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>本月 token 消耗</span><strong id="monthTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>当前账号</span><strong id="accountName">未登录</strong></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+          <button type="button" class="primary" id="loginButton" style="height:34px;font-size:13px">登录账号</button>
+          <button type="button" id="logoutButton" style="height:34px;font-size:13px;background:#e9eef5;color:#1f2937;border:0;border-radius:6px;cursor:pointer">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="title">面料开发工作台</div>
+          <div class="subtitle">跟踪市场与竞品面料动态，创建并沉淀新面料开发任务</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="news-grid">
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <div class="section-title">市场面料资讯</div>
+                <div class="muted">展示最新抓取到的 5 条标题</div>
+              </div>
+              <button type="button">查看总览</button>
+            </div>
+            <ul class="news-list">
+              <li><span class="news-title">2026 春夏户外面料轻量化与高水压趋势明显</span><span class="tag">最新</span></li>
+              <li><span class="news-title">再生尼龙与环保认证面料询盘量持续增长</span><span class="tag">市场</span></li>
+              <li><span class="news-title">TPU 覆膜布在箱包与露营品类中应用升温</span><span class="tag">趋势</span></li>
+              <li><span class="news-title">高耐磨 600D 牛津布供应价格出现小幅波动</span><span class="tag">价格</span></li>
+              <li><span class="news-title">防晒、热反射、保冷隔热功能面料受关注</span><span class="tag">功能</span></li>
+            </ul>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <div class="section-title">竞品面料资讯</div>
+                <div class="muted">展示最新抓取到的 3 条标题</div>
+              </div>
+              <button type="button">查看总览</button>
+            </div>
+            <ul class="news-list">
+              <li><span class="news-title">竞品 A 新款登山包采用高强度防水格纹布</span><span class="tag">竞品</span></li>
+              <li><span class="news-title">竞品 B 露营系列强调低温柔韧与耐磨性能</span><span class="tag">竞品</span></li>
+              <li><span class="news-title">竞品 C 箱包新品增加再生材料认证卖点</span><span class="tag">竞品</span></li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <div class="section-title">面料开发任务</div>
+              <div class="muted">管理历史开发任务，创建新面料开发计划</div>
+            </div>
+            <button type="button" class="primary" onclick="openCreateTaskModal()">创建新任务</button>
+          </div>
+          <div style="padding:16px">
+            <div class="filter-row" style="margin-bottom:12px;display:grid;grid-template-columns:1fr 160px 160px 96px;gap:10px;align-items:end">
+              <div></div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#475569">开始<input type="date" id="historyStartDate" value="2026-05-01" style="flex:1"></label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#475569">结束<input type="date" id="historyEndDate" value="2026-05-31" style="flex:1"></label>
+              <button type="button" class="primary" id="applyHistoryFilter" onclick="applyHistoryFilter()" style="font-size:13px">筛选</button>
+            </div>
+            <table class="task-table">
+              <thead><tr><th>开发名称</th><th>创建时间</th><th>任务详情</th><th>进程记录</th><th>结果</th><th>操作</th></tr></thead>
+              <tbody id="historyTableBody">
+                <tr data-task-row><td>轻量防水箱包外布开发</td><td>2026-05-13</td><td>寻找 30-60 元/码的防水耐磨外布</td><td>已联系 2 家供应商，等待水压测试报告</td><td>继续跟进</td><td><div class="row-actions"><button type="button" class="primary" onclick="viewTask(this)" style="font-size:12px;height:28px">查看</button><button type="button" class="danger delete-task" onclick="if(confirm('确定删除?'))this.closest('tr').remove()" style="font-size:12px;height:28px">删除</button></div></td></tr>
+                <tr data-task-row><td>再生尼龙面料开发</td><td>2026-05-10</td><td>评估 GRS 认证再生尼龙供应稳定性</td><td>已拿样，待内部手感评估</td><td>打样中</td><td><div class="row-actions"><button type="button" class="primary" onclick="viewTask(this)" style="font-size:12px;height:28px">查看</button><button type="button" class="danger delete-task" onclick="if(confirm('确定删除?'))this.closest('tr').remove()" style="font-size:12px;height:28px">删除</button></div></td></tr>
+                <tr data-task-row><td>露营帐篷抗撕裂面料</td><td>2026-05-08</td><td>基于竞品资讯创建，关注抗撕裂和低温表现</td><td>供应商报价偏高，需寻找替代方案</td><td>暂停</td><td><div class="row-actions"><button type="button" class="primary" onclick="viewTask(this)" style="font-size:12px;height:28px">查看</button><button type="button" class="danger delete-task" onclick="if(confirm('确定删除?'))this.closest('tr').remove()" style="font-size:12px;height:28px">删除</button></div></td></tr>
+              </tbody>
+            </table>
+            <div id="historyResultCount" style="margin-top:10px;color:#64748b;font-size:13px;font-weight:700">共 3 条结果</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="createTaskModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" style="width:min(720px,100%)" role="dialog" aria-modal="true">
+      <header class="modal-head"><div class="modal-title">创建新任务</div><button type="button" onclick="document.getElementById('createTaskModal').classList.remove('open')">关闭</button></header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>开发名称</label><input id="taskName" placeholder="例如：轻量防水箱包外布开发"></div>
+          <div class="field"><label>创建时间</label><input id="createdAt" readonly></div>
+          <div class="field full"><label>任务详情</label><textarea id="taskDetail" placeholder="记录开发目标、来源资讯、目标应用品类等"></textarea></div>
+          <div class="field full"><label>进程记录</label><textarea id="taskProgress" placeholder="记录供应商沟通、打样、测试、报价等"></textarea></div>
+          <div class="field full"><label>结果</label><textarea id="taskResult" placeholder="记录入库、跟进、暂停、淘汰等结论"></textarea></div>
+        </div>
+      </div>
+      <footer class="modal-footer" style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e3e7ee;background:#fbfcfe">
+        <button type="button" onclick="document.getElementById('createTaskModal').classList.remove('open')">取消</button>
+        <button type="button" onclick="saveDevDraft()">保存草稿</button>
+        <button type="button" class="primary" onclick="createDevTask()">完成创建</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="viewTaskModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" style="width:min(720px,100%)" role="dialog" aria-modal="true">
+      <header class="modal-head">
+        <div class="modal-title" id="viewTaskTitle">任务详情</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="primary" id="editTaskBtn" onclick="editViewingTask()" style="font-size:13px">编辑</button>
+          <button type="button" onclick="document.getElementById('viewTaskModal').classList.remove('open')">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <table class="info-table" style="width:100%"><tbody>
+          <tr><th style="width:100px">开发名称</th><td id="viewName"></td></tr>
+          <tr><th>创建时间</th><td id="viewDate"></td></tr>
+          <tr><th>任务详情</th><td id="viewDetail"></td></tr>
+          <tr><th>进程记录</th><td id="viewProgress"></td></tr>
+          <tr><th>结果</th><td id="viewResult"></td></tr>
+        </tbody></table>
+        <div id="viewEditForm" style="display:none;margin-top:16px">
+          <div class="form-grid">
+            <div class="field"><label>开发名称</label><input id="editTaskName"></div>
+            <div class="field"><label>创建时间</label><input id="editTaskDate"></div>
+            <div class="field full"><label>任务详情</label><textarea id="editTaskDetail" style="min-height:60px"></textarea></div>
+            <div class="field full"><label>进程记录</label><textarea id="editTaskProgress" style="min-height:60px"></textarea></div>
+            <div class="field full"><label>结果</label><textarea id="editTaskResult" style="min-height:60px"></textarea></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+            <button type="button" onclick="document.getElementById('viewEditForm').style.display='none'">取消</button>
+            <button type="button" class="primary" onclick="saveViewEdit()">保存修改</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+        // ─── Account ───
+    const API_BASE = "http://localhost:8000";
+    const accountBtn = document.getElementById("accountButton");
+    const accountPanel = document.getElementById("accountPanel");
+    let isLoggedIn = !!localStorage.getItem("fabricToken");
+
+    function updateAccountUI() {
+      const token = localStorage.getItem("fabricToken");
+      const nickname = localStorage.getItem("fabricNickname") || "未登录";
+      if (token) {
+        document.getElementById("accountStatus").textContent = "已登录";
+        document.getElementById("accountName").textContent = nickname;
+        document.getElementById("todayTokens").textContent = "---";
+        document.getElementById("monthTokens").textContent = "---";
+      } else {
+        document.getElementById("accountStatus").textContent = "未登录";
+        document.getElementById("accountName").textContent = "未登录";
+        document.getElementById("todayTokens").textContent = "0";
+        document.getElementById("monthTokens").textContent = "0";
+      }
+    }
+
+    if (accountBtn && accountPanel) {
+      accountBtn.addEventListener("click", () => {
+        accountPanel.style.display = accountPanel.style.display === "block" ? "none" : "block";
+      });
+      document.addEventListener("click", (e) => {
+        if (!accountPanel.contains(e.target) && e.target !== accountBtn) {
+          accountPanel.style.display = "none";
+        }
+      });
+    }
+
+
+    document.getElementById("loginButton")?.addEventListener("click", () => {
+      document.getElementById("loginModal").classList.add("open");
+      document.getElementById("loginModal").setAttribute("aria-hidden","false");
+    });
+
+    function switchLoginMode(mode) {
+      document.getElementById("loginFormPassword").style.display = mode === "password" ? "" : "none";
+      document.getElementById("loginFormCode").style.display = mode === "code" ? "" : "none";
+      document.getElementById("loginFormRegister").style.display = mode === "register" ? "" : "none";
+      document.getElementById("loginError").style.display = "none";
+    }
+    async function doRegister() {
+      const account = document.getElementById("regAccount").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      if (!account) { document.getElementById("loginError").textContent="请输入账号"; document.getElementById("loginError").style.display=""; return; }
+      if (!password || password.length < 6) { document.getElementById("loginError").textContent="密码至少6位"; document.getElementById("loginError").style.display=""; return; }
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/login", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({account, password, phone, action: "register"})
+        });
+        const data = await res.json();
+        if (data.token) {
+          localStorage.setItem("fabricToken", data.token);
+          localStorage.setItem("fabricNickname", account);
+          isLoggedIn = true; updateAccountUI();
+          document.getElementById("loginModal").classList.remove("open");
+        } else {
+          document.getElementById("loginError").textContent = data.detail || "注册失败";
+          document.getElementById("loginError").style.display = "";
+        }
+      } catch(e) {
+        // Fallback: local register
+        localStorage.setItem("fabricToken", "mock-token");
+        localStorage.setItem("fabricNickname", account);
+        isLoggedIn = true; updateAccountUI();
+        document.getElementById("loginModal").classList.remove("open");
+      }
+    }
+    async function sendLoginCode() {
+      const phone = document.getElementById("loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/send-code", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({phone}) });
+        const data = await res.json();
+        document.getElementById("sendCodeBtn").textContent = "已发送:" + (data.code||"查看日志");
+      } catch(e) { document.getElementById("loginError").textContent="发送失败"; document.getElementById("loginError").style.display=""; }
+    }
+    async function doLogin(mode) {
+      document.getElementById("loginError").style.display = "none";
+      const phone = document.getElementById(mode==="password"?"loginPhone":"loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        let body = {};
+        if (mode === "password") { const pwd=document.getElementById("loginPassword").value; if(!pwd){document.getElementById("loginError").textContent="请输入密码";document.getElementById("loginError").style.display="";return;} body={account:phone,password:pwd}; }
+        else { const code=document.getElementById("loginCode").value.trim(); if(!code){document.getElementById("loginError").textContent="请输入验证码";document.getElementById("loginError").style.display="";return;} body={phone,code}; }
+        const res = await fetch(API_BASE + "/api/auth/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.token) { localStorage.setItem("fabricToken",data.token); localStorage.setItem("fabricNickname",data.user?.nickname||"面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+        else { document.getElementById("loginError").textContent=data.detail||"登录失败"; document.getElementById("loginError").style.display=""; }
+      } catch(e) { localStorage.setItem("fabricToken","mock-token"); localStorage.setItem("fabricNickname","面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+    }
+document.getElementById("logoutButton")?.addEventListener("click", () => {
+      localStorage.removeItem("fabricToken");
+      localStorage.removeItem("fabricNickname");
+      isLoggedIn = false;
+      updateAccountUI();
+    });
+
+    updateAccountUI();
+
+    let viewingRow = null;
+
+    function todayText() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
+
+    function openCreateTaskModal() {
+      document.getElementById("createdAt").value = todayText();
+      document.getElementById("taskName").value = "";
+      document.getElementById("taskDetail").value = "";
+      document.getElementById("taskProgress").value = "";
+      document.getElementById("taskResult").value = "";
+      document.getElementById("createTaskModal").classList.add("open");
+    }
+
+    function createDevTask() {
+      const name = document.getElementById("taskName").value.trim();
+      if (!name) { alert("请输入开发名称"); return; }
+      const date = document.getElementById("createdAt").value || todayText();
+      const detail = document.getElementById("taskDetail").value.trim();
+      const progress = document.getElementById("taskProgress").value.trim();
+      const result = document.getElementById("taskResult").value.trim() || "新建";
+      const tbody = document.getElementById("historyTableBody");
+      const row = document.createElement("tr");
+      row.setAttribute("data-task-row","");
+      row.innerHTML = "<td>"+name+"</td><td>"+date+"</td><td>"+detail+"</td><td>"+progress+"</td><td>"+result+"</td><td><div class=\"row-actions\"><button type=\"button\" class=\"primary\" onclick=\"viewTask(this)\" style=\"font-size:12px;height:28px\">查看</button><button type=\"button\" class=\"danger\" onclick=\"if(confirm('确定删除?'))this.closest('tr').remove()\" style=\"font-size:12px;height:28px\">删除</button></div></td>";
+      tbody.appendChild(row);
+      document.getElementById("historyResultCount").textContent = "共 " + tbody.querySelectorAll("tr[data-task-row]").length + " 条结果";
+      document.getElementById("createTaskModal").classList.remove("open");
+    }
+
+    function saveDevDraft() {
+      const task = { name: document.getElementById("taskName").value.trim(), date: document.getElementById("createdAt").value, detail: document.getElementById("taskDetail").value.trim(), progress: document.getElementById("taskProgress").value.trim(), result: document.getElementById("taskResult").value.trim() };
+      localStorage.setItem("devTaskDraft", JSON.stringify(task));
+      alert("草稿已保存");
+    }
+
+    function viewTask(btn) {
+      viewingRow = btn.closest("tr");
+      const cells = viewingRow.querySelectorAll("td");
+      document.getElementById("viewName").textContent = cells[0].textContent;
+      document.getElementById("viewDate").textContent = cells[1].textContent;
+      document.getElementById("viewDetail").textContent = cells[2].textContent;
+      document.getElementById("viewProgress").textContent = cells[3].textContent;
+      document.getElementById("viewResult").textContent = cells[4].textContent;
+      document.getElementById("viewEditForm").style.display = "none";
+      document.getElementById("viewTaskModal").classList.add("open");
+    }
+
+    function editViewingTask() {
+      document.getElementById("editTaskName").value = document.getElementById("viewName").textContent;
+      document.getElementById("editTaskDate").value = document.getElementById("viewDate").textContent;
+      document.getElementById("editTaskDetail").value = document.getElementById("viewDetail").textContent;
+      document.getElementById("editTaskProgress").value = document.getElementById("viewProgress").textContent;
+      document.getElementById("editTaskResult").value = document.getElementById("viewResult").textContent;
+      document.getElementById("viewEditForm").style.display = "";
+    }
+
+    function saveViewEdit() {
+      const cells = viewingRow.querySelectorAll("td");
+      cells[0].textContent = document.getElementById("editTaskName").value;
+      cells[1].textContent = document.getElementById("editTaskDate").value;
+      cells[2].textContent = document.getElementById("editTaskDetail").value;
+      cells[3].textContent = document.getElementById("editTaskProgress").value;
+      cells[4].textContent = document.getElementById("editTaskResult").value;
+      ["viewName","viewDate","viewDetail","viewProgress","viewResult"].forEach((id,i) => { document.getElementById(id).textContent = cells[i].textContent; });
+      document.getElementById("viewEditForm").style.display = "none";
+    }
+
+    function applyHistoryFilter() {
+      const start = document.getElementById("historyStartDate").value;
+      const end = document.getElementById("historyEndDate").value;
+      const tbody = document.getElementById("historyTableBody");
+      let count = 0;
+      tbody.querySelectorAll("tr[data-task-row]").forEach((row) => {
+        const date = row.querySelector("td:nth-child(2)").textContent.trim();
+        const show = (!start || date >= start) && (!end || date <= end);
+        row.style.display = show ? "" : "none";
+        if (show) count++;
+      });
+      document.getElementById("historyResultCount").textContent = count > 0 ? "共 " + count + " 条结果" : "该时间段下暂无开发任务";
+    }
+  </script>
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" style="width:min(480px,100%)" role="dialog" aria-modal="true">
+      <header class="modal-head">
+        <div class="modal-title">账号登录</div>
+        <button type="button" onclick="document.getElementById('loginModal').classList.remove('open')">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div id="loginFormPassword">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhone" placeholder="请输入手机号" value="13800000000"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="loginPassword" type="password" placeholder="请输入密码"></div>
+          <button type="button" class="primary" onclick="doLogin('password')" style="width:100%;height:44px;margin-bottom:8px">登录</button>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <button type="button" onclick="switchLoginMode('code')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">忘记密码？验证码登录</button>
+            <button type="button" onclick="switchLoginMode('register')" style="background:none;color:#64748b;font-size:13px;height:auto;padding:0">注册账号</button>
+          </div>
+        </div>
+        <div id="loginFormCode" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhoneCode" placeholder="请输入手机号"></div>
+          <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;margin-bottom:12px">
+            <div class="field"><label>验证码</label><input id="loginCode" placeholder="请输入验证码"></div>
+            <button type="button" id="sendCodeBtn" onclick="sendLoginCode()" style="align-self:end;height:38px;font-size:13px">获取验证码</button>
+          </div>
+          <button type="button" class="primary" onclick="doLogin('code')" style="width:100%;height:44px;margin-bottom:8px">登录 / 注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回密码登录</button>
+        </div>
+        <div id="loginFormRegister" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>账号</label><input id="regAccount" placeholder="请输入账号名"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="regPassword" type="password" placeholder="请输入密码（至少6位）"></div>
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="regPhone" placeholder="请输入手机号（用于后续登录）"></div>
+          <button type="button" class="primary" onclick="doRegister()" style="width:100%;height:44px;margin-bottom:8px">注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回登录</button>
+        </div>
+        <div id="loginError" style="display:none;margin-top:10px;color:#d14343;font-size:13px"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" 
+</body>
+</html>

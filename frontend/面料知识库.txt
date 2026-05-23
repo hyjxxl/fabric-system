@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面料知识库原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      color: #172033;
+      background: #f6f8fb;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px 1fr;
+    }
+
+    .sidebar {
+      background: #1e2937;
+      color: #fff;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .system-brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 28px;
+      line-height: 1.35;
+    }
+
+    .nav-item {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: #2f7d68;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 68px;
+      padding: 0 28px;
+      border-bottom: 1px solid #dfe6ef;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle,
+    .muted {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 22px 28px 32px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .04);
+    }
+
+    .section + .section {
+      margin-top: 18px;
+    }
+
+    .section-head {
+      min-height: 54px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5ebf3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fbfcfe;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-body {
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #cbd6e2;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 148px;
+      padding: 10px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 14px;
+      cursor: default;
+      background: #e9eef5;
+      color: #1f2937;
+    }
+
+    .primary {
+      background: #2f7d68;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-box {
+      margin-top: 14px;
+      border: 1px solid #b8d8ce;
+      border-radius: 8px;
+      background: #f3faf7;
+      padding: 14px;
+    }
+
+    .review-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #1f6a57;
+    }
+
+    .review-content {
+      border: 1px solid #d7e9e3;
+      border-radius: 6px;
+      background: #fff;
+      padding: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+      color: #263244;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone {
+      border: 1px dashed #9fb5cb;
+      border-radius: 8px;
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      background:
+        linear-gradient(135deg, rgba(47, 125, 104, .08), transparent),
+        #fbfcfe;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .parsed-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .parsed-item,
+    .knowledge-card {
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .parsed-item {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .parsed-item input {
+      width: auto;
+      min-height: auto;
+      margin-top: 4px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 0;
+    }
+
+    .tag {
+      border: 1px solid #cfd7e3;
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: #475569;
+      background: #f8fafc;
+      font-size: 12px;
+    }
+
+    .knowledge-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .knowledge-card p {
+      margin: 0;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      padding: 16px;
+      border-bottom: 1px solid #e5ebf3;
+      background: #fbfcfe;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .knowledge-home {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .tag-menu {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .tag-menu button {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid #dfe6ef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag-menu button.active {
+      background: #eaf5f1;
+      color: #1f6a57;
+      border-color: #b8d8ce;
+      font-weight: 800;
+    }
+
+    .filter-row {
+      padding: 16px;
+      border-bottom: 1px solid #e5ebf3;
+      background: #fbfcfe;
+      display: grid;
+      grid-template-columns: 1fr 160px 160px 96px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .knowledge-row {
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .knowledge-row + .knowledge-row {
+      margin-top: 10px;
+    }
+
+    .knowledge-row:hover {
+      border-color: #9dcabd;
+      box-shadow: 0 10px 24px rgba(47, 125, 104, .1);
+    }
+
+    .row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .row-meta {
+      color: #64748b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .row-summary {
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, .48);
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(980px, 100%);
+      max-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      min-height: 60px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e3e7ee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 16px 18px 18px;
+      overflow: auto;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-table th,
+    .detail-table td {
+      border: 1px solid #d5dde8;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .detail-table th {
+      width: 110px;
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #9f1239;
+    }
+
+    @media (max-width: 1040px) {
+      .layout,
+      .knowledge-home,
+      .filter-row,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+    }
+    body.embed .app {
+      grid-template-columns: 1fr;
+    }
+
+    body.embed .sidebar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="system-brand">面料采购开发<br>数据库管理系统</div>
+      <a class="nav-item" href="fabric-database-prototype.html" style="text-decoration:none">面料数据库</a>
+      <a class="nav-item" href="ai-selection-prototype.html" style="text-decoration:none">AI 选料推荐</a>
+      <a class="nav-item" href="fabric-development-workbench-prototype.html" style="text-decoration:none">面料开发工作台</a>
+      <div class="nav-item active">面料知识库</div>
+      <div style="flex:1"></div>
+      <button class="account-button" type="button" id="accountButton" style="width:100%;height:42px;border:1px solid #334155;border-radius:6px;background:#263548;color:#dbe6f4;font-size:14px;text-align:left;padding:0 12px;cursor:pointer">设置 / 账号</button>
+    </aside>
+
+    <div class="account-panel" id="accountPanel" style="position:fixed;left:18px;bottom:74px;width:200px;display:none;border:1px solid #d5dde8;border-radius:8px;background:#fff;color:#172033;box-shadow:0 18px 46px rgba(15,23,42,.24);z-index:30;overflow:hidden">
+      <div style="padding:14px;border-bottom:1px solid #e5ebf3;background:#fbfcfe">
+        <div style="font-weight:800;margin-bottom:4px" id="accountStatus">未登录</div>
+        <div style="color:#64748b;font-size:12px">登录后可记录用户身份、统计 token 消耗</div>
+      </div>
+      <div style="padding:14px;display:grid;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>今日 token 消耗</span><strong id="todayTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>本月 token 消耗</span><strong id="monthTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>当前账号</span><strong id="accountName">未登录</strong></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+          <button type="button" class="primary" id="loginButton" style="height:34px;font-size:13px">登录账号</button>
+          <button type="button" id="logoutButton" style="height:34px;font-size:13px;background:#e9eef5;color:#1f2937;border:0;border-radius:6px;cursor:pointer">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="title">面料知识库</div>
+          <div class="subtitle">按标签分类浏览已录入知识，支持时间筛选、详情溯源与智能录入</div>
+        </div>
+        <div class="actions">
+          <button type="button" id="exportKnowledge">一键导出所有知识</button>
+          <button type="button" class="primary" id="openCreateModal" onclick="document.getElementById('createModal').classList.add('open');document.getElementById('createModal').setAttribute('aria-hidden','false')">录入知识</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="knowledge-home">
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <div class="section-title">标签目录</div>
+                <div class="muted">点击分类查看所属知识条</div>
+              </div>
+            </div>
+            <div class="tag-menu">
+              <button type="button" class="active" data-filter="全部">全部知识 <span>8</span></button>
+              <button type="button" data-filter="后处理工艺">后处理工艺 <span>3</span></button>
+              <button type="button" data-filter="功能性能">功能性能 <span>2</span></button>
+              <button type="button" data-filter="供应商经验">供应商经验 <span>2</span></button>
+              <button type="button" data-filter="测试标准">测试标准 <span>1</span></button>
+              <button type="button" data-filter="聊天解析">聊天解析 <span>2</span></button>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <div>
+                <div class="section-title">筛选条件</div>
+                <div class="muted">按关键词和时间区间检索知识条</div>
+              </div>
+            </div>
+            <div class="filter-row">
+              <input id="keywordInput" placeholder="搜索标题或内容：防水、PU涂层、TPU覆膜">
+              <input id="startDate" type="date" value="2026-05-01">
+              <input id="endDate" type="date" value="2026-05-14">
+              <button type="button" class="primary" id="applyFilter" onclick="renderKnowledge()">确定</button>
+            </div>
+            <div class="section-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                <div style="font-size:16px;font-weight:800;color:#172033" id="listTitle">全部知识</div>
+                <div class="muted">按最新录入时间排序</div>
+              </div>
+              <div class="knowledge-list" id="knowledgeList">
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="createModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <header class="modal-head">
+        <div>
+          <div class="modal-title" id="createTitle">录入知识</div>
+          <div class="muted">支持直接录入、系统优化后确认录入、微信聊天记录解析入库</div>
+        </div>
+        <button type="button" id="closeCreateModal" onclick="document.getElementById('createModal').classList.remove('open');document.getElementById('createModal').setAttribute('aria-hidden','true')">关闭</button>
+      </header>
+      <div class="modal-body">
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <div class="section-title">按字段录入新的知识</div>
+              <div class="muted">系统优化后的内容需要用户确认后才能录入</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>知识标题</label>
+                <input id="knowledgeTitle" value="PU 涂层与 TPU 覆膜的差异">
+              </div>
+              <div class="field">
+                <label>知识分类</label>
+                <select id="knowledgeCategory">
+                  <option>后处理工艺</option>
+                  <option>功能性能</option>
+                  <option>供应商经验</option>
+                  <option>测试标准</option>
+                  <option>聊天解析</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>知识内容</label>
+                <textarea id="knowledgeInput">PU 涂层成本较低，手感变化较小，常用于普通防水需求；TPU 覆膜防水性能和耐久性更强，但成本更高，适合户外高要求场景。</textarea>
+              </div>
+              <div class="field">
+                <label>创建者</label>
+                <input id="creatorInput" value="面料开发员A">
+              </div>
+              <div class="field">
+                <label>标签</label>
+                <input id="tagsInput" value="PU,TPU,防水">
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="primary" id="directSave" onclick="addKnowledgeFromForm();document.getElementById('createModal').classList.remove('open')">录入</button>
+            </div>
+            <div class="review-box hidden" id="optimizedBox">
+              <div class="review-title">系统优化后的知识内容</div>
+              <div class="review-content" id="optimizedContent" contenteditable="true"></div>
+              <div class="actions">
+                <button type="button">继续修改</button>
+                <button type="button" class="primary" id="confirmOptimized">确认并录入知识库</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <div class="section-title">AI 文本解析录入</div>
+              <div class="muted">粘贴面料相关资料文本，AI 自动提取知识点填充到上方字段</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <textarea id="aiParseInput" style="min-height:140px;width:100%;border:1px solid #cbd6e2;border-radius:6px;padding:10px;font-size:14px;font-family:inherit;resize:vertical;line-height:1.6" placeholder="在此粘贴面料相关的文本内容，例如：供应商沟通记录、面料参数说明、工艺对比分析、测试报告摘要等。粘贴后点击下方按钮，AI 将自动提取知识要点。"></textarea>
+            <div class="actions" style="margin-top:12px">
+              <button type="button" onclick="document.getElementById('aiParseInput').value=''">清空</button>
+              <button type="button" class="primary" id="parseWechat" onclick="aiParseText()">AI 解析知识点</button>
+            </div>
+            <div id="aiParseLoading" style="display:none;padding:12px;text-align:center;color:#64748b">AI 正在解析文本...</div>
+            <div class="review-box hidden" id="wechatBox">
+              <div class="review-title">AI 解析出的知识点（可勾选确认）</div>
+              <div class="parsed-list" id="parsedList">
+              </div>
+              <div class="actions" style="margin-top: 12px;">
+                <button type="button" onclick="document.getElementById('wechatBox').classList.add('hidden')">取消</button>
+                <button type="button" class="primary" id="confirmWechat" onclick="confirmAiParsed()">确认选中知识并填入上方表单</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <header class="modal-head">
+        <div>
+          <div class="modal-title" id="detailTitle">知识详情</div>
+          <div class="muted">可查看标题、内容、创建者、录入时间，支持编辑保存和删除</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="danger" id="deleteKnowledge" onclick="if(activeKnowledgeId){knowledgeData=knowledgeData.filter(e=>e.id!==activeKnowledgeId);renderKnowledge();} document.getElementById('detailModal').classList.remove('open')">删除</button>
+          <button type="button" class="primary" id="saveKnowledge" onclick="if(activeKnowledgeId){const item=knowledgeData.find(e=>e.id===activeKnowledgeId);if(item){item.title=document.getElementById('detailTitleInput').value;item.category=document.getElementById('detailCategoryInput').value;item.creator=document.getElementById('detailCreatorInput').value;item.date=document.getElementById('detailDateInput').value;item.tags=document.getElementById('detailTagsInput').value.split(',').filter(Boolean);item.content=document.getElementById('detailContentInput').value;renderKnowledge();document.getElementById('detailModal').classList.remove('open')}}">保存修改</button>
+          <button type="button" id="closeDetailModal" onclick="document.getElementById('detailModal').classList.remove('open')">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <table class="detail-table">
+          <tbody>
+            <tr><th>标题</th><td><input id="detailTitleInput"></td></tr>
+            <tr><th>分类</th><td><input id="detailCategoryInput"></td></tr>
+            <tr><th>创建者</th><td><input id="detailCreatorInput"></td></tr>
+            <tr><th>录入时间</th><td><input id="detailDateInput"></td></tr>
+            <tr><th>标签</th><td><input id="detailTagsInput"></td></tr>
+            <tr><th>内容</th><td><textarea id="detailContentInput"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+
+    const detailModal = document.getElementById("detailModal");
+    let activeKnowledgeId = null;
+    let knowledgeData = [
+      { id: 1, title: "PU 涂层与 TPU 覆膜差异", category: "后处理工艺", creator: "面料开发员A", date: "2026-05-14", tags: ["PU", "TPU", "防水"], content: "PU 涂层通常成本较低，适合普通防泼水或中低强度防水需求；TPU 覆膜具备更好的防水稳定性和耐久性，适合户外箱包、帐篷等高要求场景。" },
+      { id: 2, title: "箱包外布优先关注耐磨与挺括", category: "功能性能", creator: "设计师B", date: "2026-05-13", tags: ["箱包", "耐磨", "挺括"], content: "箱包外布通常需要兼顾耐磨、抗撕裂、挺括度和重量。若用于户外场景，应同步关注防水后整理和供应商交期。" },
+      { id: 3, title: "防水面料测试不能只看水压", category: "测试标准", creator: "测试专员C", date: "2026-05-12", tags: ["防水", "测试", "水压"], content: "防水面料选型时，除水压数据外，还应结合耐磨、剥离强度、涂层稳定性、低温手感和目标应用场景综合判断。" },
+      { id: 4, title: "环保认证记录需要关联供应商", category: "供应商经验", creator: "采购D", date: "2026-05-10", tags: ["环保认证", "供应商", "追溯"], content: "GRS、OEKO-TEX、Bluesign 等认证信息应与供应商、批次和报价记录关联。" },
+      { id: 5, title: "PVC 涂层低温手感风险", category: "聊天解析", creator: "微信解析", date: "2026-05-09", tags: ["PVC涂层", "低温", "牛津布"], content: "600D 牛津布做 PVC 涂层后挺括度更高，但低温环境下手感会偏硬。" },
+      { id: 6, title: "TPU 覆膜报价比较项", category: "聊天解析", creator: "微信解析", date: "2026-05-08", tags: ["TPU覆膜", "报价", "供应商"], content: "同类 TPU 覆膜布不同供应商报价差异较大，比较时要同时记录宽幅、起订量和交期。" }
+    ];
+
+    // ─── Account ───
+    const API_BASE = "http://localhost:8000";
+    const accountBtn = document.getElementById("accountButton");
+    const accountPanel = document.getElementById("accountPanel");
+    let isLoggedIn = !!localStorage.getItem("fabricToken");
+
+    function updateAccountUI() {
+      const token = localStorage.getItem("fabricToken");
+      const nickname = localStorage.getItem("fabricNickname") || "未登录";
+      if (token) {
+        document.getElementById("accountStatus").textContent = "已登录";
+        document.getElementById("accountName").textContent = nickname;
+        document.getElementById("todayTokens").textContent = "---";
+        document.getElementById("monthTokens").textContent = "---";
+      } else {
+        document.getElementById("accountStatus").textContent = "未登录";
+        document.getElementById("accountName").textContent = "未登录";
+        document.getElementById("todayTokens").textContent = "0";
+        document.getElementById("monthTokens").textContent = "0";
+      }
+    }
+
+    if (accountBtn && accountPanel) {
+      accountBtn.addEventListener("click", () => {
+        accountPanel.style.display = accountPanel.style.display === "block" ? "none" : "block";
+      });
+      document.addEventListener("click", (e) => {
+        if (!accountPanel.contains(e.target) && e.target !== accountBtn) {
+          accountPanel.style.display = "none";
+        }
+      });
+    }
+
+
+    document.getElementById("loginButton")?.addEventListener("click", () => {
+      document.getElementById("loginModal").classList.add("open");
+      document.getElementById("loginModal").setAttribute("aria-hidden","false");
+    });
+
+    function switchLoginMode(mode) {
+      document.getElementById("loginFormPassword").style.display = mode === "password" ? "" : "none";
+      document.getElementById("loginFormCode").style.display = mode === "code" ? "" : "none";
+      document.getElementById("loginFormRegister").style.display = mode === "register" ? "" : "none";
+      document.getElementById("loginError").style.display = "none";
+    }
+    async function doRegister() {
+      const account = document.getElementById("regAccount").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      if (!account) { document.getElementById("loginError").textContent="请输入账号"; document.getElementById("loginError").style.display=""; return; }
+      if (!password || password.length < 6) { document.getElementById("loginError").textContent="密码至少6位"; document.getElementById("loginError").style.display=""; return; }
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/login", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({account, password, phone, action: "register"})
+        });
+        const data = await res.json();
+        if (data.token) {
+          localStorage.setItem("fabricToken", data.token);
+          localStorage.setItem("fabricNickname", account);
+          isLoggedIn = true; updateAccountUI();
+          document.getElementById("loginModal").classList.remove("open");
+        } else {
+          document.getElementById("loginError").textContent = data.detail || "注册失败";
+          document.getElementById("loginError").style.display = "";
+        }
+      } catch(e) {
+        // Fallback: local register
+        localStorage.setItem("fabricToken", "mock-token");
+        localStorage.setItem("fabricNickname", account);
+        isLoggedIn = true; updateAccountUI();
+        document.getElementById("loginModal").classList.remove("open");
+      }
+    }
+    async function sendLoginCode() {
+      const phone = document.getElementById("loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/send-code", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({phone}) });
+        const data = await res.json();
+        document.getElementById("sendCodeBtn").textContent = "已发送:" + (data.code||"查看日志");
+      } catch(e) { document.getElementById("loginError").textContent="发送失败"; document.getElementById("loginError").style.display=""; }
+    }
+    async function doLogin(mode) {
+      document.getElementById("loginError").style.display = "none";
+      const phone = document.getElementById(mode==="password"?"loginPhone":"loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        let body = {};
+        if (mode === "password") { const pwd=document.getElementById("loginPassword").value; if(!pwd){document.getElementById("loginError").textContent="请输入密码";document.getElementById("loginError").style.display="";return;} body={account:phone,password:pwd}; }
+        else { const code=document.getElementById("loginCode").value.trim(); if(!code){document.getElementById("loginError").textContent="请输入验证码";document.getElementById("loginError").style.display="";return;} body={phone,code}; }
+        const res = await fetch(API_BASE + "/api/auth/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.token) { localStorage.setItem("fabricToken",data.token); localStorage.setItem("fabricNickname",data.user?.nickname||"面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+        else { document.getElementById("loginError").textContent=data.detail||"登录失败"; document.getElementById("loginError").style.display=""; }
+      } catch(e) { localStorage.setItem("fabricToken","mock-token"); localStorage.setItem("fabricNickname","面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+    }
+document.getElementById("logoutButton")?.addEventListener("click", () => {
+      localStorage.removeItem("fabricToken");
+      localStorage.removeItem("fabricNickname");
+      isLoggedIn = false;
+      updateAccountUI();
+    });
+
+    updateAccountUI();
+
+document.getElementById("exportKnowledge").addEventListener("click", () => {
+      const sorted = [...knowledgeData].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const rows = sorted.map((item, index) => `
+        <section class="knowledge-item">
+          <h2>${index + 1}. ${item.title}</h2>
+          <table>
+            <tr><th>分类</th><td>${item.category}</td></tr>
+            <tr><th>创建者</th><td>${item.creator}</td></tr>
+            <tr><th>录入时间</th><td>${item.date}</td></tr>
+            <tr><th>标签</th><td>${item.tags.join("、")}</td></tr>
+          </table>
+          <p>${item.content}</p>
+        </section>
+      `).join("");
+      const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>面料知识库导出概览</title>
+  <style>
+    body { font-family: Arial, "Microsoft YaHei", sans-serif; color: #172033; margin: 32px; line-height: 1.7; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    .meta { color: #64748b; margin-bottom: 24px; }
+    .knowledge-item { border: 1px solid #d5dde8; border-radius: 8px; padding: 18px; margin-bottom: 16px; page-break-inside: avoid; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 12px; font-size: 14px; }
+    th, td { border: 1px solid #d5dde8; padding: 8px 10px; text-align: left; }
+    th { width: 96px; background: #f8fafc; }
+    p { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>面料知识库导出概览</h1>
+  <div class="meta">导出时间：${new Date().toLocaleString("zh-CN")}；共 ${sorted.length} 条知识</div>
+  ${rows}
+</body>
+</html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "面料知识库导出概览.html";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Category filter: clear date constraints when switching
+    let currentFilter = "全部";
+
+    function addKnowledge(title, category, content, creator, tags) {
+      knowledgeData.push({
+        id: Date.now(), title, category, content, creator,
+        date: new Date().toISOString().slice(0,10), tags
+      });
+      renderKnowledge();
+    }
+
+    function addKnowledgeFromForm() {
+      const title = document.getElementById("knowledgeTitle").value.trim() || "新录入面料知识";
+      const category = document.getElementById("knowledgeCategory").value;
+      const content = document.getElementById("knowledgeInput").value.trim();
+      const creator = document.getElementById("creatorInput").value.trim() || "未知";
+      const tags = document.getElementById("tagsInput").value.split(",").filter(Boolean);
+      addKnowledge(title, category, content, creator, tags);
+    }
+
+    function openDetail(id) {
+      const item = knowledgeData.find((entry) => entry.id === id);
+      if (!item) return;
+      activeKnowledgeId = id;
+      document.getElementById("detailTitleInput").value = item.title;
+      document.getElementById("detailCategoryInput").value = item.category;
+      document.getElementById("detailCreatorInput").value = item.creator;
+      document.getElementById("detailDateInput").value = item.date;
+      document.getElementById("detailTagsInput").value = item.tags.join(",");
+      document.getElementById("detailContentInput").value = item.content;
+      detailModal.classList.add("open");
+      detailModal.setAttribute("aria-hidden", "false");
+    }
+
+    function renderKnowledge() {
+      const keyword = document.getElementById("keywordInput").value.trim();
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      const filtered = knowledgeData
+        .filter((item) => currentFilter === "全部" || item.category === currentFilter)
+        .filter((item) => !keyword || item.title.includes(keyword) || item.content.includes(keyword) || item.tags.some((tag) => tag.includes(keyword)))
+        .filter((item) => (!start || item.date >= start) && (!end || item.date <= end))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      if (filtered.length === 0) {
+        document.getElementById("knowledgeList").innerHTML = '<div style="color:#64748b;text-align:center;padding:40px">该时间段暂无内容</div>';
+      } else {
+        document.getElementById("knowledgeList").innerHTML = filtered.map((item) => `
+          <article class="knowledge-row" onclick="openDetail(${item.id})">
+            <div class="row-head"><div class="row-title">${item.title}</div><div class="row-meta">${item.creator} · ${item.date}</div></div>
+            <p class="row-summary">${item.content}</p>
+            <div class="tag-row">${[item.category, ...item.tags].map((tagText) => `<span class="tag">${tagText}</span>`).join("")}</div>
+          </article>`).join("");
+      }
+    }
+
+    document.querySelectorAll(".tag-menu button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tag-menu button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        currentFilter = button.dataset.filter;
+        document.getElementById("listTitle").textContent = currentFilter === "全部" ? "全部知识" : currentFilter;
+        // Clear date filter
+        document.getElementById("startDate").value = "";
+        document.getElementById("endDate").value = "";
+        renderKnowledge();
+      });
+    });
+
+    document.getElementById("applyFilter").addEventListener("click", renderKnowledge);
+
+    renderKnowledge();
+  </script>
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" style="width:min(480px,100%)" role="dialog" aria-modal="true">
+      <header class="modal-head">
+        <div class="modal-title">账号登录</div>
+        <button type="button" onclick="document.getElementById('loginModal').classList.remove('open')">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div id="loginFormPassword">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhone" placeholder="请输入手机号" value="13800000000"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="loginPassword" type="password" placeholder="请输入密码"></div>
+          <button type="button" class="primary" onclick="doLogin('password')" style="width:100%;height:44px;margin-bottom:8px">登录</button>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <button type="button" onclick="switchLoginMode('code')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">忘记密码？验证码登录</button>
+            <button type="button" onclick="switchLoginMode('register')" style="background:none;color:#64748b;font-size:13px;height:auto;padding:0">注册账号</button>
+          </div>
+        </div>
+        <div id="loginFormCode" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhoneCode" placeholder="请输入手机号"></div>
+          <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;margin-bottom:12px">
+            <div class="field"><label>验证码</label><input id="loginCode" placeholder="请输入验证码"></div>
+            <button type="button" id="sendCodeBtn" onclick="sendLoginCode()" style="align-self:end;height:38px;font-size:13px">获取验证码</button>
+          </div>
+          <button type="button" class="primary" onclick="doLogin('code')" style="width:100%;height:44px;margin-bottom:8px">登录 / 注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回密码登录</button>
+        </div>
+        <div id="loginFormRegister" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>账号</label><input id="regAccount" placeholder="请输入账号名"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="regPassword" type="password" placeholder="请输入密码（至少6位）"></div>
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="regPhone" placeholder="请输入手机号（用于后续登录）"></div>
+          <button type="button" class="primary" onclick="doRegister()" style="width:100%;height:44px;margin-bottom:8px">注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回登录</button>
+        </div>
+        <div id="loginError" style="display:none;margin-top:10px;color:#d14343;font-size:13px"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" 
+</body>
+</html>

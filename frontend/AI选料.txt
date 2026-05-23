@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI选料页面原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      color: #172033;
+      background: #f6f8fb;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px 1fr;
+    }
+
+    .sidebar {
+      background: #1e2937;
+      color: #fff;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .system-brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 28px;
+      line-height: 1.35;
+    }
+
+    .nav-item {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: #2f7d68;
+      font-weight: 700;
+    }
+
+    .workspace {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .history {
+      border-right: 1px solid #dfe6ef;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .history-head {
+      padding: 20px;
+      border-bottom: 1px solid #e5ebf3;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .new-chat {
+      width: 100%;
+      height: 38px;
+      border: 0;
+      border-radius: 6px;
+      background: #2f7d68;
+      color: #fff;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .history-list {
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .history-item {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      color: #334155;
+      cursor: default;
+    }
+
+    .history-item.active {
+      background: #eaf5f1;
+      color: #1f6a57;
+      font-weight: 700;
+    }
+
+    .history-title {
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      height: 68px;
+      padding: 0 28px;
+      border-bottom: 1px solid #dfe6ef;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .status {
+      color: #2f7d68;
+      background: #eaf5f1;
+      border: 1px solid #c4e0d6;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chat {
+      flex: 1;
+      overflow: auto;
+      padding: 24px 28px 118px;
+    }
+
+    .welcome {
+      max-width: 760px;
+      margin: 8vh auto 28px;
+      text-align: center;
+    }
+
+    .welcome h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    .message {
+      max-width: 980px;
+      margin: 0 auto 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      max-width: 820px;
+      border-radius: 10px;
+      padding: 14px 16px;
+      line-height: 1.65;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .04);
+    }
+
+    .assistant .bubble {
+      background: #fff;
+      border: 1px solid #e1e8f0;
+    }
+
+    .user .bubble {
+      background: #2f7d68;
+      color: #fff;
+    }
+
+    .panel {
+      max-width: 980px;
+      margin: 0 auto 18px;
+      background: #fff;
+      border: 1px solid #dfe6ef;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .04);
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5ebf3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fbfcfe;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .clarify-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+
+    .clarify-table th,
+    .clarify-table td {
+      border-bottom: 1px solid #e5ebf3;
+      padding: 12px;
+      vertical-align: middle;
+    }
+
+    .clarify-table th {
+      width: 140px;
+      color: #475569;
+      background: #f8fafc;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #cbd6e2;
+      border-radius: 6px;
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      padding: 10px;
+      resize: none;
+      line-height: 1.55;
+    }
+
+    .choice-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+    }
+
+    .choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .choice input {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+    }
+
+    .range {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .table-actions {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #fbfcfe;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 14px;
+      cursor: default;
+      background: #e9eef5;
+      color: #1f2937;
+    }
+
+    .primary {
+      background: #2f7d68;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .recommend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .recommend-card {
+      border: 1px solid #dfe6ef;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .match {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #eaf5f1;
+      color: #1f6a57;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .recommend-name {
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .recommend-card p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    .composer {
+      position: fixed;
+      left: 512px;
+      right: 0;
+      bottom: 0;
+      padding: 16px 28px 22px;
+      background: linear-gradient(180deg, rgba(246,248,251,0), #f6f8fb 22%);
+    }
+
+    .composer-box {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #ccd7e3;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, .08);
+    }
+
+    .composer textarea {
+      border: 0;
+      min-height: 54px;
+      padding: 8px;
+      outline: none;
+    }
+
+    .composer button {
+      height: 54px;
+      align-self: end;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .history {
+        display: none;
+      }
+
+      .composer {
+        left: 0;
+      }
+
+      .recommend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    body.embed .app {
+      grid-template-columns: 1fr;
+    }
+
+    body.embed .sidebar {
+      display: none;
+    }
+
+    body.embed .composer {
+      left: 280px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="system-brand">面料采购开发<br>数据库管理系统</div>
+      <a class="nav-item" href="fabric-database-prototype.html" style="text-decoration:none">面料数据库</a>
+      <div class="nav-item active">AI 选料推荐</div>
+      <a class="nav-item" href="fabric-development-workbench-prototype.html" style="text-decoration:none">面料开发工作台</a>
+      <a class="nav-item" href="fabric-knowledge-base-prototype.html" style="text-decoration:none">面料知识库</a>
+      <div style="flex:1"></div>
+      <button class="account-button" type="button" id="accountButton" style="width:100%;height:42px;border:1px solid #334155;border-radius:6px;background:#263548;color:#dbe6f4;font-size:14px;text-align:left;padding:0 12px;cursor:pointer">设置 / 账号</button>
+    </aside>
+
+    <div class="account-panel" id="accountPanel" style="position:fixed;left:18px;bottom:74px;width:200px;display:none;border:1px solid #d5dde8;border-radius:8px;background:#fff;color:#172033;box-shadow:0 18px 46px rgba(15,23,42,.24);z-index:30;overflow:hidden">
+      <div style="padding:14px;border-bottom:1px solid #e5ebf3;background:#fbfcfe">
+        <div style="font-weight:800;margin-bottom:4px" id="accountStatus">未登录</div>
+        <div style="color:#64748b;font-size:12px">登录后可记录用户身份、统计 token 消耗</div>
+      </div>
+      <div style="padding:14px;display:grid;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>今日 token 消耗</span><strong id="todayTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>本月 token 消耗</span><strong id="monthTokens" style="color:#1f6a57">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>当前账号</span><strong id="accountName">未登录</strong></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+          <button type="button" class="primary" id="loginButton" style="height:34px;font-size:13px">登录账号</button>
+          <button type="button" id="logoutButton" style="height:34px;font-size:13px;background:#e9eef5;color:#1f2937;border:0;border-radius:6px;cursor:pointer">退出登录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="history">
+        <div class="history-head">
+          <div class="brand">选料记录</div>
+          <button class="new-chat" type="button">新建选料对话</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-item active" data-history-id="1">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div style="flex:1;min-width:0">
+                <div class="history-title">防水尼龙箱包面料</div>
+                <div class="history-meta">今天 14:20 · 推荐 5 条</div>
+              </div>
+              <button type="button" class="del-history-btn" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid #d5dde8;background:#fff;color:#9f1239;font-size:12px;line-height:1;cursor:pointer;padding:0;flex-shrink:0;margin-left:6px" title="删除此记录">×</button>
+            </div>
+          </div>
+          <div class="history-item" data-history-id="2">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div style="flex:1;min-width:0">
+                <div class="history-title">露营帐篷外布替代方案</div>
+                <div class="history-meta">昨天 17:42 · 已确认需求</div>
+              </div>
+              <button type="button" class="del-history-btn" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid #d5dde8;background:#fff;color:#9f1239;font-size:12px;line-height:1;cursor:pointer;padding:0;flex-shrink:0;margin-left:6px" title="删除此记录">×</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="title">AI 选料对话</div>
+          <div class="subtitle">输入自然语言需求，系统提取字段、澄清需求并生成专家化推荐</div>
+        </div>
+      </header>
+
+      <section class="chat" id="chat">
+        <div class="welcome" id="welcome">
+          <h1>描述你要找的面料</h1>
+          <p>例如：想找一款用于箱包外布的防水尼龙，价格控制在 30-60 元/码，最好耐磨、挺括，有 OEKO-TEX 认证。</p>
+        </div>
+
+        <div id="conversation" class="hidden">
+          <div class="message user">
+            <div class="bubble">我要找一款箱包外布，尼龙或牛津布都可以，防水耐磨，价格 30-60 元/码，手感挺括一点。</div>
+          </div>
+
+          <div class="message assistant">
+            <div class="bubble">我先把你的自然语言需求整理成结构化字段。请确认下面的需求澄清表，空缺或不准确的字段可以直接补充修改。</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">需求澄清表</div>
+                <div class="muted">字段选择和必填规则作为系统校验隐藏，不展示给用户</div>
+              </div>
+              <button type="button">重置</button>
+            </div>
+
+            <table class="clarify-table">
+              <colgroup><col style="width:140px"><col></colgroup>
+              <thead><tr><th colspan="2" style="text-align:left;background:#f8fafc;padding:10px 12px;font-size:14px;font-weight:800;color:#334155">A 类字段 —— 精确匹配（用户提了的必须命中，没提的不过滤）</th></tr></thead>
+              <tbody>
+                <tr>
+                  <th>品类</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox" checked>尼龙</label>
+                      <label class="choice"><input type="checkbox" checked>牛津布</label>
+                      <label class="choice"><input type="checkbox">考杜拉</label>
+                      <label class="choice"><input type="checkbox">夹网布</label>
+                      <label class="choice"><input type="checkbox">涤塔夫</label>
+                      <label class="choice"><input type="checkbox">三明治网</label>
+                      <label class="choice"><input type="checkbox">皮膜</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>后处理工艺</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox">无</label>
+                      <label class="choice"><input type="checkbox" checked>PU涂层</label>
+                      <label class="choice"><input type="checkbox">TPU覆膜</label>
+                      <label class="choice"><input type="checkbox">PVC涂层</label>
+                      <label class="choice"><input type="checkbox">黑胶</label>
+                      <label class="choice"><input type="checkbox">白胶</label>
+                      <label class="choice"><input type="checkbox">消光</label>
+                      <label class="choice"><input type="checkbox">半消光</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>应用部位</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input name="part" type="radio" checked>外布</label>
+                      <label class="choice"><input name="part" type="radio">里布</label>
+                      <label class="choice"><input name="part" type="radio">夹层</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>核心功能</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox" checked>防水</label>
+                      <label class="choice"><input type="checkbox">防晒</label>
+                      <label class="choice"><input type="checkbox" checked>抗撕裂</label>
+                      <label class="choice"><input type="checkbox" checked>耐磨</label>
+                      <label class="choice"><input type="checkbox">耐低温</label>
+                      <label class="choice"><input type="checkbox">热反射</label>
+                      <label class="choice"><input type="checkbox">保冷隔热</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>应用场景</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox">冲锋衣</label>
+                      <label class="choice"><input type="checkbox">徒步 / 登山</label>
+                      <label class="choice"><input type="checkbox">滑雪</label>
+                      <label class="choice"><input type="checkbox">露营</label>
+                      <label class="choice"><input type="checkbox">钓鱼</label>
+                      <label class="choice"><input type="checkbox">工装</label>
+                      <label class="choice"><input type="checkbox" checked>箱包</label>
+                      <label class="choice"><input type="checkbox">帐篷</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>环保认证</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox">无</label>
+                      <label class="choice"><input type="checkbox">GRS</label>
+                      <label class="choice"><input type="checkbox" checked>OEKO-TEX</label>
+                      <label class="choice"><input type="checkbox">Bluesign</label>
+                      <label class="choice"><input type="checkbox">不限</label>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+              <thead><tr><th colspan="2" style="text-align:left;background:#f8fafc;padding:10px 12px;font-size:14px;font-weight:800;color:#334155">B 类字段 —— 偏好匹配（数值做范围匹配，枚举做语义匹配）</th></tr></thead>
+              <tbody>
+                <tr>
+                  <th>D数</th>
+                  <td><input placeholder="如 50D左右、100D以下、200-400D" aria-label="D数"><span class="field-help" style="display:block;margin-top:4px;color:#64748b;font-size:12px">支持模糊描述，系统自动解析数值和容差</span></td>
+                </tr>
+                <tr>
+                  <th>T数</th>
+                  <td><input placeholder="如 210T左右、190-210T" aria-label="T数"><span class="field-help" style="display:block;margin-top:4px;color:#64748b;font-size:12px">单位 T，支持模糊描述</span></td>
+                </tr>
+                <tr>
+                  <th>厚度（丝）</th>
+                  <td><input placeholder="如 12丝左右、10丝以下" aria-label="厚度"><span class="field-help" style="display:block;margin-top:4px;color:#64748b;font-size:12px">单位 丝，支持模糊描述</span></td>
+                </tr>
+                <tr>
+                  <th>价格</th>
+                  <td><div class="range"><input value="30" placeholder="最低价" aria-label="最低价"><span>至</span><input value="60" placeholder="最高价" aria-label="最高价"><span style="margin:0 6px;color:#64748b;font-size:12px">元/米</span></div></td>
+                </tr>
+                <tr>
+                  <th>手感</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox">柔软</label>
+                      <label class="choice"><input type="checkbox">偏软</label>
+                      <label class="choice"><input type="checkbox">软硬适中</label>
+                      <label class="choice"><input type="checkbox">偏硬</label>
+                      <label class="choice"><input type="checkbox">硬挺</label>
+                      <label class="choice"><input type="checkbox">轻薄</label>
+                      <label class="choice"><input type="checkbox">薄厚适中</label>
+                      <label class="choice"><input type="checkbox">厚实</label>
+                      <label class="choice"><input type="checkbox">有弹性</label>
+                      <label class="choice"><input type="checkbox">垂感好</label>
+                      <label class="choice"><input type="checkbox" checked>挺括</label>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>提花工艺</th>
+                  <td>
+                    <div class="choice-wrap">
+                      <label class="choice"><input type="checkbox">无</label>
+                      <label class="choice"><input type="checkbox">方格</label>
+                      <label class="choice"><input type="checkbox">足球纹</label>
+                      <label class="choice"><input type="checkbox">菱形格</label>
+                      <label class="choice"><input type="checkbox">0.3方格</label>
+                      <label class="choice"><input type="checkbox">0.5方格</label>
+                      <label class="choice"><input type="checkbox">大提花</label>
+                      <label class="choice"><input type="checkbox">小提花</label>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="table-actions">
+              <button type="button">继续补充</button>
+              <button type="button" class="primary" id="confirmNeeds">确认需求并生成推荐</button>
+            </div>
+          </div>
+
+          <div class="message assistant hidden" id="thinkingMessage">
+            <div class="bubble">已确认需求。系统将按字段命中数、价格范围和权重排序，从本地面料库中筛选候选面料，并生成专家化推荐说明。</div>
+          </div>
+
+          <div class="panel hidden" id="recommendPanel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">专家选料推荐建议</div>
+                <div class="muted">推荐结果用于辅助决策，不替代最终选料判断</div>
+              </div>
+              <button type="button">导出建议</button>
+            </div>
+            <div class="recommend-grid">
+              <article class="recommend-card">
+                <div class="match">匹配度 92%</div>
+                <div class="recommend-name">F-2026-001 防水尼龙牛津布</div>
+                <p>命中箱包外布、防水、耐磨、尼龙和 30-60 元/码价格区间。建议优先索取水压测试报告，并确认不同供应商报价差异。</p>
+              </article>
+              <article class="recommend-card">
+                <div class="match">匹配度 86%</div>
+                <div class="recommend-name">F-2026-002 TPU 覆膜涤纶布</div>
+                <p>防水性能和户外适配度较好，价格略高但可作为性能优先方案。建议进一步比较手感挺括度和覆膜耐久性。</p>
+              </article>
+              <article class="recommend-card">
+                <div class="match">匹配度 78%</div>
+                <div class="recommend-name">F-2026-004 耐磨考杜拉面料</div>
+                <p>耐磨和抗撕裂优势明显，适合高强度箱包；防水能力需看后整理工艺，建议作为备选方案进入打样。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="composer">
+        <div class="composer-box">
+          <textarea id="needInput" placeholder="输入选料需求，例如：箱包外布，防水耐磨，尼龙或牛津布，30-60元/码"></textarea>
+          <button class="primary" type="button" id="sendNeed">发送</button>
+        </div>
+      </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:8000";
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+
+    const welcome = document.getElementById("welcome");
+    const conversation = document.getElementById("conversation");
+    const sendNeed = document.getElementById("sendNeed");
+    const needInput = document.getElementById("needInput");
+    const thinkingMessage = document.getElementById("thinkingMessage");
+    const recommendPanel = document.getElementById("recommendPanel");
+    const recommendGrid = recommendPanel?.querySelector(".recommend-grid");
+    const panelTitle = recommendPanel?.querySelector(".panel-title");
+
+    // 更新需求澄清表
+    function updateClarifyTable(demand) {
+      const af = demand.a_fields || {};
+      const bf = demand.b_fields || {};
+      // 填充 A 类字段的 checkbox
+      setCheckboxes("category", af.category);
+      setCheckboxes("post_process", af.post_process);
+      setCheckboxes("core_functions", af.core_functions);
+      setCheckboxes("application_scene", af.application_scene);
+      setCheckboxes("eco_cert", af.eco_cert);
+      if (af.application_part) {
+        const radio = document.querySelector(`input[name='part'][value='${af.application_part}']`);
+        if (radio) radio.checked = true;
+      }
+      // 填充 B 类字段
+      const dEl = document.querySelector("input[aria-label='最低D数']") || document.querySelector(".clarify-table input[placeholder*='D']");
+      if (dEl && bf["D数"]?.value) dEl.value = bf["D数"].value;
+    }
+
+    function setCheckboxes(fieldName, values) {
+      if (!values || !values.length) return;
+      document.querySelectorAll(".clarify-table .choice-wrap input[type='checkbox']").forEach(cb => {
+        const label = cb.parentElement?.textContent?.trim();
+        if (label && values.some(v => label.includes(v))) cb.checked = true;
+      });
+    }
+
+    sendNeed.addEventListener("click", async () => {
+      const query = needInput.value.trim();
+      if (!query) {
+        needInput.value = "找一款箱包外布，防水耐磨的尼龙面料，大概420D左右，手感挺括，价格不超过50元";
+      }
+
+      welcome.classList.add("hidden");
+      conversation.classList.remove("hidden");
+      thinkingMessage.classList.remove("hidden");
+
+      try {
+        const res = await fetch(API + "/api/ai/select", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({query: needInput.value.trim() || query})
+        });
+        const data = await res.json();
+        if (data.demand) updateClarifyTable(data.demand);
+
+        // 渲染推荐结果
+        if (recommendGrid && data.recommendations?.length) {
+          recommendGrid.innerHTML = data.recommendations.map((r,i) => `
+            <article class="recommend-card">
+              <div class="match">匹配度 ${Math.max(95-i*10,60)}%</div>
+              <div class="recommend-name">${r.fabric_name||r.card_name||""}</div>
+              <p>${r.reason||r.match_summary||""}</p>
+            </article>`).join("");
+          panelTitle.textContent = "专家选料推荐建议";
+        }
+        recommendPanel.classList.remove("hidden");
+        recommendPanel.scrollIntoView({behavior:"smooth",block:"start"});
+      } catch(e) {
+        thinkingMessage.querySelector(".bubble").textContent = "AI 选料失败: " + e.message;
+      }
+    });
+
+    // 历史记录删除
+    document.getElementById("historyList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".del-history-btn");
+      if (!btn) return;
+      if (!confirm("确定删除这条选料记录吗？")) return;
+      btn.closest(".history-item").remove();
+    });
+
+    // 收集需求澄清表中用户填写的文本
+    function collectClarifyText() {
+      const parts = [];
+      const dInput = document.querySelector("input[aria-label='D数']");
+      const tInput = document.querySelector("input[aria-label='T数']");
+      const thInput = document.querySelector("input[aria-label='厚度']");
+      if (dInput?.value.trim()) parts.push("D数要求：" + dInput.value.trim());
+      if (tInput?.value.trim()) parts.push("T数要求：" + tInput.value.trim());
+      if (thInput?.value.trim()) parts.push("厚度要求：" + thInput.value.trim());
+      return parts.join("；");
+    }
+
+        // ─── Account ───
+    const API_BASE = "http://localhost:8000";
+    const accountBtn = document.getElementById("accountButton");
+    const accountPanel = document.getElementById("accountPanel");
+    let isLoggedIn = !!localStorage.getItem("fabricToken");
+
+    function updateAccountUI() {
+      const token = localStorage.getItem("fabricToken");
+      const nickname = localStorage.getItem("fabricNickname") || "未登录";
+      if (token) {
+        document.getElementById("accountStatus").textContent = "已登录";
+        document.getElementById("accountName").textContent = nickname;
+        document.getElementById("todayTokens").textContent = "---";
+        document.getElementById("monthTokens").textContent = "---";
+      } else {
+        document.getElementById("accountStatus").textContent = "未登录";
+        document.getElementById("accountName").textContent = "未登录";
+        document.getElementById("todayTokens").textContent = "0";
+        document.getElementById("monthTokens").textContent = "0";
+      }
+    }
+
+    if (accountBtn && accountPanel) {
+      accountBtn.addEventListener("click", () => {
+        accountPanel.style.display = accountPanel.style.display === "block" ? "none" : "block";
+      });
+      document.addEventListener("click", (e) => {
+        if (!accountPanel.contains(e.target) && e.target !== accountBtn) {
+          accountPanel.style.display = "none";
+        }
+      });
+    }
+
+
+    document.getElementById("loginButton")?.addEventListener("click", () => {
+      document.getElementById("loginModal").classList.add("open");
+      document.getElementById("loginModal").setAttribute("aria-hidden","false");
+    });
+
+    function switchLoginMode(mode) {
+      document.getElementById("loginFormPassword").style.display = mode === "password" ? "" : "none";
+      document.getElementById("loginFormCode").style.display = mode === "code" ? "" : "none";
+      document.getElementById("loginFormRegister").style.display = mode === "register" ? "" : "none";
+      document.getElementById("loginError").style.display = "none";
+    }
+    async function doRegister() {
+      const account = document.getElementById("regAccount").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      if (!account) { document.getElementById("loginError").textContent="请输入账号"; document.getElementById("loginError").style.display=""; return; }
+      if (!password || password.length < 6) { document.getElementById("loginError").textContent="密码至少6位"; document.getElementById("loginError").style.display=""; return; }
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/login", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({account, password, phone, action: "register"})
+        });
+        const data = await res.json();
+        if (data.token) {
+          localStorage.setItem("fabricToken", data.token);
+          localStorage.setItem("fabricNickname", account);
+          isLoggedIn = true; updateAccountUI();
+          document.getElementById("loginModal").classList.remove("open");
+        } else {
+          document.getElementById("loginError").textContent = data.detail || "注册失败";
+          document.getElementById("loginError").style.display = "";
+        }
+      } catch(e) {
+        // Fallback: local register
+        localStorage.setItem("fabricToken", "mock-token");
+        localStorage.setItem("fabricNickname", account);
+        isLoggedIn = true; updateAccountUI();
+        document.getElementById("loginModal").classList.remove("open");
+      }
+    }
+    async function sendLoginCode() {
+      const phone = document.getElementById("loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        const res = await fetch(API_BASE + "/api/auth/send-code", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({phone}) });
+        const data = await res.json();
+        document.getElementById("sendCodeBtn").textContent = "已发送:" + (data.code||"查看日志");
+      } catch(e) { document.getElementById("loginError").textContent="发送失败"; document.getElementById("loginError").style.display=""; }
+    }
+    async function doLogin(mode) {
+      document.getElementById("loginError").style.display = "none";
+      const phone = document.getElementById(mode==="password"?"loginPhone":"loginPhoneCode").value.trim();
+      if (!phone) { document.getElementById("loginError").textContent="请输入手机号"; document.getElementById("loginError").style.display=""; return; }
+      try {
+        let body = {};
+        if (mode === "password") { const pwd=document.getElementById("loginPassword").value; if(!pwd){document.getElementById("loginError").textContent="请输入密码";document.getElementById("loginError").style.display="";return;} body={account:phone,password:pwd}; }
+        else { const code=document.getElementById("loginCode").value.trim(); if(!code){document.getElementById("loginError").textContent="请输入验证码";document.getElementById("loginError").style.display="";return;} body={phone,code}; }
+        const res = await fetch(API_BASE + "/api/auth/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.token) { localStorage.setItem("fabricToken",data.token); localStorage.setItem("fabricNickname",data.user?.nickname||"面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+        else { document.getElementById("loginError").textContent=data.detail||"登录失败"; document.getElementById("loginError").style.display=""; }
+      } catch(e) { localStorage.setItem("fabricToken","mock-token"); localStorage.setItem("fabricNickname","面料用户"); isLoggedIn=true; updateAccountUI(); document.getElementById("loginModal").classList.remove("open"); }
+    }
+document.getElementById("logoutButton")?.addEventListener("click", () => {
+      localStorage.removeItem("fabricToken");
+      localStorage.removeItem("fabricNickname");
+      isLoggedIn = false;
+      updateAccountUI();
+    });
+
+    updateAccountUI();
+
+
+    // 确认需求按钮也触发同样的流程
+    document.getElementById("confirmNeeds")?.addEventListener("click", async () => {
+      let query = needInput.value.trim();
+      if (!query) return;
+      const clarifyText = collectClarifyText();
+      if (clarifyText) query = query + "。" + clarifyText;
+      thinkingMessage.classList.remove("hidden");
+      try {
+        const res = await fetch(API + "/api/ai/select", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({query})
+        });
+        const data = await res.json();
+        if (recommendGrid && data.recommendations?.length) {
+          recommendGrid.innerHTML = data.recommendations.map((r,i) => `
+            <article class="recommend-card">
+              <div class="match">匹配度 ${Math.max(95-i*10,60)}%</div>
+              <div class="recommend-name">${r.fabric_name||r.card_name||""}</div>
+              <p>${r.reason||r.match_summary||""}</p>
+            </article>`).join("");
+        }
+        recommendPanel.classList.remove("hidden");
+        recommendPanel.scrollIntoView({behavior:"smooth",block:"start"});
+      } catch(e) {
+        thinkingMessage.querySelector(".bubble").textContent = "请求失败: " + e.message;
+      }
+    });
+  </script>
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true" onclick="if(event.target===this){this.classList.remove('open');this.setAttribute('aria-hidden','true')}">
+    <section class="modal" style="width:min(480px,100%)" role="dialog" aria-modal="true">
+      <header class="modal-head">
+        <div class="modal-title">账号登录</div>
+        <button type="button" onclick="document.getElementById('loginModal').classList.remove('open')">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div id="loginFormPassword">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhone" placeholder="请输入手机号" value="13800000000"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="loginPassword" type="password" placeholder="请输入密码"></div>
+          <button type="button" class="primary" onclick="doLogin('password')" style="width:100%;height:44px;margin-bottom:8px">登录</button>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <button type="button" onclick="switchLoginMode('code')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">忘记密码？验证码登录</button>
+            <button type="button" onclick="switchLoginMode('register')" style="background:none;color:#64748b;font-size:13px;height:auto;padding:0">注册账号</button>
+          </div>
+        </div>
+        <div id="loginFormCode" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="loginPhoneCode" placeholder="请输入手机号"></div>
+          <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;margin-bottom:12px">
+            <div class="field"><label>验证码</label><input id="loginCode" placeholder="请输入验证码"></div>
+            <button type="button" id="sendCodeBtn" onclick="sendLoginCode()" style="align-self:end;height:38px;font-size:13px">获取验证码</button>
+          </div>
+          <button type="button" class="primary" onclick="doLogin('code')" style="width:100%;height:44px;margin-bottom:8px">登录 / 注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回密码登录</button>
+        </div>
+        <div id="loginFormRegister" style="display:none">
+          <div class="field" style="margin-bottom:12px"><label>账号</label><input id="regAccount" placeholder="请输入账号名"></div>
+          <div class="field" style="margin-bottom:12px"><label>密码</label><input id="regPassword" type="password" placeholder="请输入密码（至少6位）"></div>
+          <div class="field" style="margin-bottom:12px"><label>手机号</label><input id="regPhone" placeholder="请输入手机号（用于后续登录）"></div>
+          <button type="button" class="primary" onclick="doRegister()" style="width:100%;height:44px;margin-bottom:8px">注册</button>
+          <button type="button" onclick="switchLoginMode('password')" style="background:none;color:#2f7d68;font-size:13px;height:auto;padding:0;text-decoration:underline">返回登录</button>
+        </div>
+        <div id="loginError" style="display:none;margin-top:10px;color:#d14343;font-size:13px"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" 
+</body>
+</html>
